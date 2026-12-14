@@ -5,12 +5,13 @@ import { onRequest, retiredInformationPath, securityHeaders } from "../functions
 const testBaseURL = process.env.AUDIT_BASE_URL || "http://localhost:3000";
 test.use({ baseURL: testBaseURL });
 
-test("Function invocation is restricted to the retired sections in three languages", () => {
+test("Function invocation is restricted to retired sections and catalogue entry pages", () => {
   const routes = JSON.parse(readFileSync("public/_routes.json", "utf8"));
   expect(routes).toEqual({ version: 1, include: [
     "/disclosure", "/disclosure/*", "/regions", "/regions/*",
     "/en/disclosure", "/en/disclosure/*", "/en/regions", "/en/regions/*",
     "/es/disclosure", "/es/disclosure/*", "/es/regions", "/es/regions/*",
+    "/slots", "/slots/", "/en/slots", "/en/slots/", "/es/slots", "/es/slots/",
   ], exclude: [] });
   expect(JSON.parse(readFileSync("out/_routes.json", "utf8"))).toEqual(routes);
   const headers = readFileSync("public/_headers", "utf8");

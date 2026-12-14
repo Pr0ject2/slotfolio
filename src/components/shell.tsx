@@ -4,7 +4,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import styles from "./shell.module.css";
 import { hasTranslation, languageHref, siteLocale, type SiteLocale } from "@/lib/locales";
-import { withBasePath } from "@/lib/base-path";
 import { SpanishFooter } from "./spanish-footer";
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -24,28 +23,6 @@ export function Header() {
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, []);
-  useEffect(() => {
-    // Static hosting: language negotiation happens in the browser, not at the edge.
-    // An explicit saved choice always wins over browser settings.
-    let preference: SiteLocale | null = null;
-    try {
-      const stored = window.localStorage.getItem("slotfolio-language");
-      if (stored === "ru" || stored === "en" || stored === "es") preference = stored;
-    } catch { /* Storage may be disabled; browser language still works. */ }
-    const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
-    const firstLanguage = browserLanguages[0] || "";
-    const browserLocale: SiteLocale = /^ru(?:-|$)/i.test(firstLanguage) ? "ru" : /^es(?:-|$)/i.test(firstLanguage) ? "es" : "en";
-    // Treat an explicit deep-link language as intentional. Auto-detect on the
-    // entry homepage; a previously saved manual choice still takes priority.
-    const targetLocale = preference ?? (path === "/" ? browserLocale : siteLocale(path));
-    // Keep a direct link when its requested translation is not available yet.
-    if (!hasTranslation(path, targetLocale)) return;
-    const target = languageHref(path, targetLocale);
-    const current = path.replace(/\/$/, "") || "/";
-    if (target !== current) {
-      window.location.replace(withBasePath(target) + window.location.search + window.location.hash);
-    }
-  }, [path]);
   function chooseLanguage(locale: SiteLocale, event: MouseEvent<HTMLAnchorElement>) {
     try { window.localStorage.setItem("slotfolio-language", locale); }
     catch { /* Keep navigation functional when persistence is unavailable. */ }

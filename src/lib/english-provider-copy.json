@@ -100,10 +100,10 @@
     "signoff": "Separate the base payout rule from the bonus state, regardless of the theme."
   },
   "big-time-gaming": {
-    "catalogSummary": "The recorded 1win Bonanza dossier demonstrates variable Megaways and cascades; its publisher attribution remains unverified.",
-    "profileIntro": "This profile groups 1win Bonanza from the official 1win Only section under its recorded Big Time Gaming attribution. The attribution has not yet been verified against the live lobby.",
-    "profileBody": "Up to 117 649 ways form from a variable reel layout. Cascades replace symbols, and a multiplier grows in Free Spins. Compare this grid with fixed-ways examples from Nolimit City. The Megaways mechanic alone does not verify the game's publisher.",
-    "signoff": "The number of Megaways changes between spins and is not a constant probability of winning."
+    "catalogSummary": "Big Time Gaming profile and how the number of ways varies in Megaways games.",
+    "profileIntro": "The current Slotfolio catalogue has no games attributed to Big Time Gaming.",
+    "profileBody": "In a Megaways game, the number of symbols on the reels can change between spins. That changes the number of ways to form a winning combination. The mechanic alone cannot establish who published a specific game.",
+    "signoff": "The number of ways describes how combinations form. It does not tell you how likely a win is."
   },
   "clawbuster": {
     "catalogSummary": "A recurring claw feature changes values, opens positions, collects multipliers and supports different Hold & Win bonuses.",
