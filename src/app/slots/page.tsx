@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CatalogueFallback } from "@/components/catalogue-fallback";
 import { CatalogFromUrl } from "@/components/catalog";
 import { Breadcrumbs } from "@/components/editorial";
 import { createCatalogModel } from "@/lib/catalog-index";
@@ -28,7 +29,7 @@ export default function Page() {
           Ищите, изучайте механику, сравнивайте.
         </p>
       </div>
-      <Suspense fallback={<div className="catalog-loading">Готовим каталог…</div>}>
+      <Suspense fallback={<CatalogueFallback items={model.items.slice(0, 6)} locale="ru" />}>
         <CatalogFromUrl model={model} />
       </Suspense>
     </>

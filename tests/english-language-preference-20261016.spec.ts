@@ -18,52 +18,22 @@ test("a manual language choice is saved even before React hydrates", async ({
   await context.close();
 });
 
-test("automatic language selection preserves the hosting mount, query and fragment", async ({
-  browser,
-}) => {
+test("canonical home URLs keep their language and explicit language links preserve query and fragment", async ({ browser }) => {
   const context = await browser.newContext({ locale: "en-GB" });
   const page = await context.newPage();
   const mount = process.env.NEXT_PUBLIC_BASE_PATH || "";
   await page.goto(`${mount}/?locale-check=1#main`);
-  await expect
-    .poll(() => new URL(page.url()).pathname.replace(/\/$/, ""))
-    .toBe(`${mount}/en`);
-  expect(new URL(page.url()).search).toBe("?locale-check=1");
-  expect(new URL(page.url()).hash).toBe("#main");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await context.close();
-});
-
-test("uses the browser language on first visit and keeps a manual choice", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({ locale: "en-GB" });
-  const page = await context.newPage();
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/en\/?$/);
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await chooseLanguage(page, "RU");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(new RegExp(`${mount}/\\?locale-check=1#main$`));
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-  await expect(
-    page.evaluate(() => localStorage.getItem("slotfolio-language")),
-  ).resolves.toBe("ru");
+  await chooseLanguage(page, "EN");
+  await expect(page).toHaveURL(/\/en\/?\?locale-check=1#main$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.goto(`${mount}/slots/`);
+  await expect(page).toHaveURL(/\/slots\/$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-  await context.close();
-});
-
-test("retains the English selection on a Russian URL", async ({ browser }) => {
-  const context = await browser.newContext({ locale: "ru-RU" });
-  await context.addInitScript(() =>
-    localStorage.setItem("slotfolio-language", "en"),
-  );
-  const page = await context.newPage();
-  await page.goto("/slots/");
-  await expect(page).toHaveURL(/\/en\/slots\/?$/);
-  await expect(
-    page.getByRole("heading", { name: /Explore the slot catalogue/ }),
-  ).toBeVisible();
+  await expect(page.locator(".catalog-game")).toHaveCount(18);
   await context.close();
 });
 

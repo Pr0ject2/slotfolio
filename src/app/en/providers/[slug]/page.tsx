@@ -1,3 +1,4 @@
+import { createCatalogModel } from "@/lib/catalog-index";
 import styles from "@/components/english-entity-profile.module.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,6 +16,7 @@ import {
 } from "@/components/english-entity-profile";
 import { englishCatalogFact } from "@/lib/english-catalog-facts";
 import { pageMetadata } from "@/lib/seo";
+const catalogueProviders = new Set(createCatalogModel().facets.providers.map(item => item.slug));
 export const dynamicParams = false;
 export function generateStaticParams() {
   return englishProviderSlugs.map((slug) => ({ slug }));
@@ -43,6 +45,7 @@ export default async function Page({
   if (!p) notFound();
   const games = slots.filter((game) => providerSlug(game.provider) === slug);
   const stats = catalogStats(games);
+  const catalogueHref = catalogueProviders.has(slug) ? `/en/slots?provider=${slug}` : undefined;
   return (
     <div className={`entity-profile provider-dossier ${styles.profile}`}>
       <EnglishEntityJsonLd
@@ -73,7 +76,7 @@ export default async function Page({
         <a href="#approach">Game design</a>
         <a href="#catalog-profile">Characteristics</a>
         <a href="#games">Game guides · {stats.count}</a>
-        <Link href={`/en/slots?provider=${slug}`}>View in catalogue ↗</Link>
+        {catalogueHref && <Link href={catalogueHref}>View in catalogue ↗</Link>}
       </nav>
       <section id="approach" className="entity-intro">
         <p className="big-serif">{p.profileIntro}</p>
@@ -82,11 +85,13 @@ export default async function Page({
           <p className="entity-editorial-note">{p.signoff}</p>
         </div>
       </section>
+      {games.length > 0 && <>
       <SectionTitle title={games.length === 1 ? "A game example" : "Two examples to compare"} />
       <p className="entity-section-note">
         {games.length === 1 ? "Open the guide to check payout rules, features and source qualifications." : "Use these games to identify differences in payout rules and bonuses."}
       </p>
       <EnglishFeaturedGames games={representativeGames(games)} />
+      </>}
       {p.reading && (
         <section className="entity-reading">
           <span className="eyebrow accent">What to look for</span>
@@ -115,7 +120,7 @@ export default async function Page({
       <section id="games">
         <SectionTitle
           title="Selected game guides"
-          href={`/en/slots?provider=${slug}`}
+          href={catalogueHref}
           label="All catalogue records"
         />
         <div className="entity-games">

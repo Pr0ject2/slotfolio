@@ -69,7 +69,7 @@ export const spanishSystemPages: Record<string, SpanishInformationPage> = {
       },
       {
         title: "Tu elección de idioma",
-        text: "El selector RU/EN/ES guarda tu elección en el navegador de este dispositivo. La elección guardada tiene prioridad sobre el idioma del navegador. Puedes cambiarla con el selector o borrarla eliminando los datos de Slotfolio en los ajustes del navegador. Si una página todavía no tiene traducción, una preferencia guardada no debe ocultarte el enlace directo a su versión disponible.",
+        text: "El selector RU/EN/ES guarda tu elección en el navegador de este dispositivo. La dirección de la página determina su idioma. Usa el selector para abrir otra versión. Puedes borrar el valor guardado eliminando los datos de Slotfolio en el navegador.",
       },
       {
         title: "Al cargar páginas y visitar otros sitios",

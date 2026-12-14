@@ -100,23 +100,27 @@ test("Spanish, English and Russian switch between real counterparts and retain q
   await expect(page.locator("h1")).toHaveText("How to use Slotfolio");
 });
 
-test("Spanish browser detection respects unknown links and opens completed legacy counterparts", async ({ browser }) => {
+test("explicit language URLs stay stable and link to completed legacy counterparts", async ({ browser }) => {
   const context = await browser.newContext({ locale: "es-MX" });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page).toHaveURL(/\/es\/?$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
   await page.evaluate(() => localStorage.setItem("slotfolio-language", "es"));
   expect(hasTranslation("/slots/not-published", "es")).toBe(false);
   expect(languageHref("/slots/not-published", "es")).toBe("/es");
   expect(languageAlternates("/slots/not-published")).not.toHaveProperty("es");
   expect(hasTranslation("/slots/gates-of-1win", "es")).toBe(true);
   await page.goto("/en/slots/gates-of-1win/");
+  await expect(page).toHaveURL(/\/en\/slots\/gates-of-1win\/?$/);
+  await chooseLanguage(page, "ES");
   await expect(page.locator("h1")).toHaveText("Elige una edición del juego");
   await expect(page).toHaveURL(/\/es\/slots\/gates-of-1win\/?$/);
   await expect(page.locator('link[hreflang="es"]')).toHaveCount(1);
   await openLanguagePicker(page);
   await expect(page.getByRole("link", { name: "EN", exact: true })).toHaveAttribute("href", /\/en\/slots\/gates-of-1win\/?$/);
   await page.goto("/en/slots/gates-of-olympus/");
+  await expect(page).toHaveURL(/\/en\/slots\/gates-of-olympus\/?$/);
+  await chooseLanguage(page, "ES");
   await expect(page).toHaveURL(/\/es\/slots\/gates-of-olympus\/?$/);
   await expect(page.locator("h1")).toHaveText("Gates of Olympus");
   await chooseLanguage(page, "EN");

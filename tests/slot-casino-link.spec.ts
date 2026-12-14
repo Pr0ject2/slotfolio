@@ -104,12 +104,18 @@ for (const example of examples) {
     await link.hover();
     expect(await link.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(normal);
     // Exercise the actual anchor without contacting the affiliate destination.
-    await context.route("https://viazento.link/**", route => route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Test destination</title>" }));
+    let interceptedNavigations = 0;
+    await context.route("https://viazento.link/**", route => {
+      interceptedNavigations++;
+      return route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Test destination</title>" });
+    });
+    expect(interceptedNavigations).toBe(0);
     const popupEvent = page.waitForEvent("popup");
     await link.press("Enter");
     const popup = await popupEvent;
     await popup.waitForLoadState();
     expect(popup.url()).toBe(destination);
+    expect(interceptedNavigations).toBe(1);
     expect(await popup.evaluate(() => window.opener === null)).toBe(true);
     await popup.close();
   });

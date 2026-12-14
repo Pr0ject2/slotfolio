@@ -1,5 +1,6 @@
-// _routes.json invokes this Function only for the retired information sections.
-// Active pages and assets keep the existing static Pages serving path.
+// Keep invocation limited to the catalogue entry pages and retired sections.
+const cataloguePath = /^\/(?:(?:en|es)\/)?slots\/?$/;
+const catalogueQueryKeys = ["q", "provider", "mechanic", "volatility", "rtp", "feature", "sort", "page", "view"];
 export const retiredInformationPath = /^\/(?:(?:en|es)\/)?(?:disclosure|regions)(?:\/|$)/;
 
 export const securityHeaders = {
@@ -25,7 +26,16 @@ function fallbackHtml(locale) {
 /** @param {{request: Request, env: {ASSETS: {fetch: (request: Request) => Promise<Response>}}, next: () => Promise<Response>}} context */
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  if (!retiredInformationPath.test(url.pathname)) return context.next();
+  if (!retiredInformationPath.test(url.pathname)) {
+    const response = await context.next();
+    if (!cataloguePath.test(url.pathname) ||
+        !catalogueQueryKeys.some(key => url.searchParams.has(key)) ||
+        ![200, 304].includes(response.status)) return response;
+    const filtered = new Response(response.body, response);
+    filtered.headers.append("X-Robots-Tag", "noindex");
+    filtered.headers.set("Cache-Control", "no-store");
+    return filtered;
+  }
   const locale = /^\/(en|es)(?:\/|$)/.exec(url.pathname)?.[1] || "ru";
   const headers = new Headers({
     ...securityHeaders,

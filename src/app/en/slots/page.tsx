@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { EnglishBreadcrumbs } from "@/components/english-breadcrumbs";
+import { CatalogueFallback } from "@/components/catalogue-fallback";
 import { CatalogFromUrl } from "@/components/catalog";
 import { createCatalogModel } from "@/lib/catalog-index";
 import { pageMetadata } from "@/lib/seo";
@@ -23,7 +24,7 @@ export default function EnglishCataloguePage() {
         </div>
         <p>{en.intro}</p>
       </div>
-      <Suspense fallback={<div className="catalog-loading">Loading the catalogue…</div>}>
+      <Suspense fallback={<CatalogueFallback items={model.items.slice(0, 6)} locale="en" />}>
         <CatalogFromUrl model={model} locale="en" />
       </Suspense>
     </>
